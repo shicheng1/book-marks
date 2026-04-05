@@ -54,4 +54,9 @@ public class UserController {
         user.setId(id);
         return userService.update(user);
     }
+    
+    @GetMapping("/current")
+    public User getCurrentUser() {
+        return userService.getCurrentUser();
+    }
 }

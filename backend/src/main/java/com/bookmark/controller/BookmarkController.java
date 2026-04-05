@@ -68,4 +68,9 @@ public class BookmarkController {
     public Bookmark findById(@PathVariable Long id) {
         return bookmarkService.findById(id);
     }
+
+    @PostMapping("/import")
+    public List<Bookmark> importBookmarks(@RequestBody List<Bookmark> bookmarks) {
+        return bookmarkService.importBookmarks(bookmarks);
+    }
 }

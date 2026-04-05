@@ -1,5 +1,5 @@
 <template>
-  <div class="user-profile-layout">
+  <div class="layout">
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -7,7 +7,22 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>BookmarkHub</span>
+          <span class="gradient-text">BookmarkHub</span>
+        </div>
+      </div>
+      
+      <!-- 侧边栏搜索框 -->
+      <div class="sidebar-search">
+        <div class="search-box sidebar-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="text" 
+            placeholder="搜索书签..." 
+            class="input search-input"
+          >
         </div>
       </div>
       
@@ -28,6 +43,14 @@
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
           <span>书签管理</span>
+        </router-link>
+        
+        <router-link v-if="userStore.isLoggedIn" to="/bookmark-view" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>书签查看</span>
         </router-link>
         
         <router-link v-if="userStore.isLoggedIn" to="/user/profile" class="nav-item active">
@@ -99,7 +122,7 @@
           </button>
           
           <div v-if="userStore.isLoggedIn" class="avatar avatar-sm">
-            {{ userStore.userInfo?.username?.charAt(0)?.toUpperCase() || 'U' }}
+            {{ userStore.user?.username?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
         </div>
       </header>
@@ -278,7 +301,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useUserStore } from '../stores/user'
 import { useThemeStore } from '../stores/theme'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import axios from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -373,14 +396,14 @@ const handleAvatarChange = async (event) => {
       const formData = new FormData()
       formData.append('avatar', file)
       
-      const response = await axios.post('/api/users/avatar', formData, {
+      const response = await axios.post('/users/avatar', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       })
       
       userForm.avatar = response.data.avatar
-      userStore.updateUserInfo({ ...userStore.userInfo, avatar: response.data.avatar })
+      userStore.updateUserInfo({ ...userStore.user, avatar: response.data.avatar })
       alert('头像上传成功')
     } catch (error) {
       console.error('头像上传失败:', error)
@@ -392,13 +415,13 @@ const handleAvatarChange = async (event) => {
 const updateProfile = async () => {
   if (validateForm()) {
     try {
-      if (!userStore.userInfo?.id) {
+      if (!userStore.user?.id) {
         console.error('用户未登录')
         alert('请先登录')
         return
       }
       
-      const response = await axios.put(`/api/users/${userStore.userInfo.id}`, userForm)
+      const response = await axios.put(`/users/${userStore.user.id}`, userForm)
       const updatedUser = response.data
       
       userStore.updateUserInfo(updatedUser)
@@ -418,14 +441,14 @@ const changePassword = () => {
 const updatePassword = async () => {
   if (validatePasswordForm()) {
     try {
-      if (!userStore.userInfo?.id) {
+      if (!userStore.user?.id) {
         console.error('用户未登录')
         alert('请先登录')
         return
       }
       
-      await axios.post('/api/users/change-password', {
-        userId: userStore.userInfo.id,
+      await axios.post('/users/change-password', {
+        userId: userStore.user.id,
         oldPassword: passwordForm.oldPassword,
         newPassword: passwordForm.newPassword
       })
@@ -452,12 +475,12 @@ const toggleTheme = () => {
 
 const fetchUserInfo = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/users/${userStore.userInfo.id}`)
+    const response = await axios.get(`/users/${userStore.user.id}`)
     const userInfo = response.data
     
     userForm.username = userInfo.username
@@ -469,11 +492,11 @@ const fetchUserInfo = async () => {
   } catch (error) {
     console.error('获取用户信息失败:', error)
     // 失败时使用本地存储的用户信息
-    if (userStore.userInfo) {
-      userForm.username = userStore.userInfo.username
-      userForm.nickname = userStore.userInfo.nickname || ''
-      userForm.email = userStore.userInfo.email || ''
-      userForm.avatar = userStore.userInfo.avatar || ''
+    if (userStore.user) {
+      userForm.username = userStore.user.username
+      userForm.nickname = userStore.user.nickname || ''
+      userForm.email = userStore.user.email || ''
+      userForm.avatar = userStore.user.avatar || ''
     }
   }
 }
@@ -484,147 +507,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.user-profile-layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-light);
-  width: 260px;
-  height: 100vh;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 100;
-}
-
-.sidebar-header {
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--primary);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--space-md);
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 4px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  width: 100%;
-}
-
-.nav-item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Main Content */
-.main-content {
-  flex: 1;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-}
-
 /* Top Navigation */
-.top-nav {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-lg);
-  position: sticky;
-  top: 0;
-  z-index: 99;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: 8px 14px;
-  width: 320px;
-  transition: all 0.2s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.search-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text-primary);
-  width: 100%;
-}
-
-.search-input:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
 .nav-actions {
   display: flex;
   align-items: center;
@@ -639,28 +522,29 @@ onMounted(() => {
 }
 
 /* Page Header */
-.page-header {
-  margin-bottom: var(--space-xl);
-}
-
-.page-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.page-header p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-/* Form */
+/* Form Styles */
 .user-profile-form {
   max-width: 600px;
   margin: 0 auto;
   padding: var(--space-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.user-profile-form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary-gradient);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.user-profile-form:hover::before {
+  transform: scaleX(1);
 }
 
 .form {
@@ -673,6 +557,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  transition: all var(--transition-normal);
 }
 
 .form-label {
@@ -681,6 +566,7 @@ onMounted(() => {
   color: var(--text-primary);
   display: flex;
   align-items: center;
+  transition: all var(--transition-normal);
 }
 
 .required {
@@ -692,34 +578,49 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  transition: all var(--transition-normal);
 }
 
 .input {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   font-size: 14px;
   color: var(--text-primary);
   background: var(--bg-primary);
-  transition: all 0.2s ease;
+  transition: all var(--transition-normal);
+  position: relative;
+  z-index: 1;
 }
 
 .input:focus {
   outline: none;
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
 }
 
 .input:disabled {
   background: var(--bg-secondary);
   color: var(--text-muted);
   cursor: not-allowed;
+  transform: none;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  transition: color var(--transition-normal);
+}
+
+.input:focus::placeholder {
+  color: var(--text-secondary);
 }
 
 .error-message {
   font-size: 12px;
   color: var(--danger);
   margin: 0;
+  transition: all var(--transition-normal);
 }
 
 .form-actions {
@@ -727,17 +628,34 @@ onMounted(() => {
   gap: var(--space-md);
   justify-content: flex-end;
   margin-top: var(--space-md);
+  transition: all var(--transition-normal);
 }
 
 .btn-icon {
   width: 18px;
   height: 18px;
+  transition: all var(--transition-normal);
+}
+
+.btn:hover .btn-icon {
+  transform: translateX(4px);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn:disabled::before {
+  display: none;
 }
 
 /* Avatar Upload */
 .avatar-uploader {
   position: relative;
   display: inline-block;
+  transition: all var(--transition-normal);
 }
 
 .avatar-preview {
@@ -750,18 +668,43 @@ onMounted(() => {
   justify-content: center;
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.2s ease;
+  transition: all var(--transition-normal);
+  position: relative;
+  background: var(--bg-primary);
 }
 
 .avatar-preview:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.avatar-preview::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+  transition: left var(--transition-slow);
+  border-radius: 50%;
+}
+
+.avatar-preview:hover::before {
+  left: 100%;
 }
 
 .avatar {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: all var(--transition-normal);
+}
+
+.avatar-preview:hover .avatar {
+  transform: scale(1.05);
 }
 
 .avatar-placeholder {
@@ -770,15 +713,27 @@ onMounted(() => {
   align-items: center;
   gap: var(--space-sm);
   color: var(--text-muted);
+  transition: all var(--transition-normal);
+}
+
+.avatar-preview:hover .avatar-placeholder {
+  color: var(--primary);
 }
 
 .avatar-icon {
   width: 32px;
   height: 32px;
+  transition: all var(--transition-normal);
+}
+
+.avatar-preview:hover .avatar-icon {
+  transform: scale(1.1) rotate(5deg);
+  color: var(--primary);
 }
 
 .avatar-placeholder span {
   font-size: 12px;
+  transition: all var(--transition-normal);
 }
 
 .file-input {
@@ -789,6 +744,7 @@ onMounted(() => {
   height: 100%;
   opacity: 0;
   cursor: pointer;
+  z-index: 2;
 }
 
 /* Modal */
@@ -803,6 +759,8 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  backdrop-filter: blur(4px);
+  animation: fadeIn var(--transition-normal);
 }
 
 .modal-content {
@@ -810,6 +768,18 @@ onMounted(() => {
   width: 100%;
   padding: 0;
   overflow: hidden;
+  position: relative;
+  animation: slideIn var(--transition-normal);
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary-gradient);
 }
 
 .modal-header {
@@ -818,6 +788,8 @@ onMounted(() => {
   align-items: center;
   padding: var(--space-lg);
   border-bottom: 1px solid var(--border-light);
+  background: var(--bg-primary);
+  transition: all var(--transition-normal);
 }
 
 .modal-header h3 {
@@ -825,10 +797,12 @@ onMounted(() => {
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
+  transition: all var(--transition-normal);
 }
 
 .modal-body {
   padding: var(--space-lg);
+  background: var(--bg-primary);
 }
 
 .modal-footer {
@@ -839,6 +813,35 @@ onMounted(() => {
   border-top: 1px solid var(--border-light);
   background: var(--bg-secondary);
   margin-top: var(--space-lg);
+  transition: all var(--transition-normal);
+}
+
+.modal-footer .btn {
+  transition: all var(--transition-normal);
+}
+
+.modal-footer .btn:hover {
+  transform: translateY(-1px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Responsive */

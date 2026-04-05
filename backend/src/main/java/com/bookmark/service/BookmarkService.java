@@ -64,4 +64,8 @@ public class BookmarkService {
             bookmarkRepository.save(bookmark);
         }
     }
+
+    public List<Bookmark> importBookmarks(List<Bookmark> bookmarks) {
+        return bookmarkRepository.saveAll(bookmarks);
+    }
 }

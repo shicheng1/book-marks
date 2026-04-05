@@ -1,5 +1,5 @@
 <template>
-  <div class="recycle-bin-layout">
+  <div class="layout">
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -7,7 +7,22 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>BookmarkHub</span>
+          <span class="gradient-text">BookmarkHub</span>
+        </div>
+      </div>
+      
+      <!-- 侧边栏搜索框 -->
+      <div class="sidebar-search">
+        <div class="search-box sidebar-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="text" 
+            placeholder="搜索书签..." 
+            class="input search-input"
+          >
         </div>
       </div>
       
@@ -28,6 +43,14 @@
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
           <span>书签管理</span>
+        </router-link>
+        
+        <router-link v-if="userStore.isLoggedIn" to="/bookmark-view" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>书签查看</span>
         </router-link>
         
         <router-link v-if="userStore.isLoggedIn" to="/user/profile" class="nav-item">
@@ -99,7 +122,7 @@
           </button>
           
           <div v-if="userStore.isLoggedIn" class="avatar avatar-sm">
-            {{ userStore.userInfo?.username?.charAt(0)?.toUpperCase() || 'U' }}
+            {{ userStore.user?.username?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
         </div>
       </header>
@@ -196,7 +219,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import { useThemeStore } from '../stores/theme'
-import axios from 'axios'
+import axios from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -209,12 +232,12 @@ const toBookmarkList = () => {
 
 const fetchRecycleBin = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/recycle-bin/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/recycle-bin/user/${userStore.user.id}`)
     recycleBinList.value = response.data
   } catch (error) {
     console.error('获取回收站列表失败:', error)
@@ -227,8 +250,14 @@ const fetchRecycleBin = async () => {
 }
 
 const restoreBookmark = async (id) => {
+  if (!userStore.user?.id) {
+    console.error('用户未登录')
+    alert('请先登录')
+    return
+  }
+  
   try {
-    await axios.post(`/api/recycle-bin/restore/${id}`)
+    await axios.post(`/recycle-bin/restore/${id}`)
     recycleBinList.value = recycleBinList.value.filter(item => item.id !== id)
     alert('恢复成功')
   } catch (error) {
@@ -240,9 +269,15 @@ const restoreBookmark = async (id) => {
 }
 
 const permanentDelete = async (id) => {
+  if (!userStore.user?.id) {
+    console.error('用户未登录')
+    alert('请先登录')
+    return
+  }
+  
   if (confirm('确定要永久删除这个书签吗？此操作不可恢复！')) {
     try {
-      await axios.delete(`/api/recycle-bin/permanent/${id}`)
+      await axios.delete(`/recycle-bin/permanent/${id}`)
       recycleBinList.value = recycleBinList.value.filter(item => item.id !== id)
       alert('永久删除成功')
     } catch (error) {
@@ -257,12 +292,12 @@ const permanentDelete = async (id) => {
 const emptyRecycleBin = async () => {
   if (confirm('确定要清空回收站吗？此操作不可恢复！')) {
     try {
-      if (!userStore.userInfo?.id) {
+      if (!userStore.user?.id) {
         console.error('用户未登录')
         return
       }
       
-      await axios.delete(`/api/recycle-bin/empty/${userStore.userInfo.id}`)
+      await axios.delete(`/recycle-bin/empty/${userStore.user.id}`)
       recycleBinList.value = []
       alert('清空成功')
     } catch (error) {
@@ -295,147 +330,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.recycle-bin-layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-light);
-  width: 260px;
-  height: 100vh;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 100;
-}
-
-.sidebar-header {
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--primary);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--space-md);
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 4px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  width: 100%;
-}
-
-.nav-item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Main Content */
-.main-content {
-  flex: 1;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-}
-
 /* Top Navigation */
-.top-nav {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-lg);
-  position: sticky;
-  top: 0;
-  z-index: 99;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: 8px 14px;
-  width: 320px;
-  transition: all 0.2s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.search-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text-primary);
-  width: 100%;
-}
-
-.search-input:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
 .nav-actions {
   display: flex;
   align-items: center;
@@ -450,23 +345,6 @@ onMounted(() => {
 }
 
 /* Page Header */
-.page-header {
-  margin-bottom: var(--space-xl);
-}
-
-.page-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.page-header p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
 /* Toolbar */
 .toolbar {
   display: flex;

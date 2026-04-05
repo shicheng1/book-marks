@@ -1,5 +1,5 @@
 <template>
-  <div class="bookmark-list-layout">
+  <div class="layout">
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -7,7 +7,24 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>BookmarkHub</span>
+          <span class="gradient-text">BookmarkHub</span>
+        </div>
+      </div>
+      
+      <!-- 侧边栏搜索框 -->
+      <div class="sidebar-search">
+        <div class="search-box sidebar-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="text" 
+            v-model="searchKeyword"
+            placeholder="搜索书签..." 
+            class="input search-input"
+            @input="searchBookmarks"
+          >
         </div>
       </div>
       
@@ -30,66 +47,44 @@
           <span>书签管理</span>
         </router-link>
         
+        <router-link v-if="userStore.isLoggedIn" to="/bookmark-view" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>书签查看</span>
+        </router-link>
+        
+        <router-link v-if="userStore.isLoggedIn" to="/recycle-bin" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+          <span>回收站</span>
+        </router-link>
+        
         <router-link v-if="userStore.isLoggedIn" to="/user/profile" class="nav-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
-          <span>个人资料</span>
+          <span>个人中心</span>
         </router-link>
         
-        <div class="divider"></div>
-        
-        <router-link v-if="!userStore.isLoggedIn" to="/login" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-            <polyline points="10 17 15 12 10 7"></polyline>
-            <line x1="15" y1="12" x2="3" y2="12"></line>
-          </svg>
-          <span>登录</span>
-        </router-link>
-        
-        <router-link v-if="!userStore.isLoggedIn" to="/register" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="8.5" cy="7" r="4"></circle>
-            <line x1="20" y1="8" x2="20" y2="14"></line>
-            <line x1="23" y1="11" x2="17" y2="11"></line>
-          </svg>
-          <span>注册</span>
-        </router-link>
-        
-        <button v-if="userStore.isLoggedIn" @click="logout" class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-          <span>退出</span>
-        </button>
-      </nav>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Top Navigation -->
-      <header class="top-nav">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="M21 21l-4.35-4.35"></path>
-          </svg>
-          <input 
-            type="text" 
-            v-model="searchKeyword"
-            placeholder="搜索书签..." 
-            class="input search-input"
-            @input="searchBookmarks"
-          >
+        <div v-if="!userStore.isLoggedIn" class="nav-footer">
+          <router-link to="/login" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>登录</span>
+          </router-link>
         </div>
         
-        <div class="nav-actions">
-          <button class="btn btn-ghost" @click="toggleTheme">
+        <div v-if="userStore.isLoggedIn" class="nav-footer">
+          <button @click="toggleTheme" class="nav-item">
             <svg v-if="themeStore.isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -98,102 +93,110 @@
               <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
               <line x1="1" y1="12" x2="3" y2="12"></line>
               <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
             <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
+            <span>{{ themeStore.isDark ? '切换到浅色模式' : '切换到深色模式' }}</span>
           </button>
           
-          <div v-if="userStore.isLoggedIn" class="avatar avatar-sm">
-            {{ userStore.userInfo?.username?.charAt(0)?.toUpperCase() || 'U' }}
+          <button @click="logout" class="nav-item danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>退出登录</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Navigation -->
+      <header class="top-nav">
+        <div class="top-nav-left">
+          <button class="btn btn-ghost sidebar-toggle" @click="toggleSidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 class="page-title">书签管理</h1>
+        </div>
+        
+        <div class="top-nav-right">
+          <div class="search-box top-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input 
+              type="text" 
+              v-model="searchKeyword"
+              placeholder="搜索书签..." 
+              class="input search-input"
+              @input="searchBookmarks"
+            >
           </div>
         </div>
       </header>
-
-      <!-- Page Content -->
-      <div class="page-content">
-        <!-- Page Header -->
-        <div class="page-header">
-          <h1>书签管理</h1>
-          <p class="text-secondary">管理您的所有书签，支持分类、搜索和批量操作</p>
+      
+      <!-- Toolbar -->
+      <div class="toolbar card">
+        <div class="toolbar-left">
+          <button @click="toAddBookmark" class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            添加书签
+          </button>
         </div>
-
-        <!-- Toolbar -->
-        <div class="toolbar card">
-          <div class="toolbar-left">
-            <button @click="toAddBookmark" class="btn btn-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
+        
+        <div class="toolbar-right">
+          <!-- 批量操作 -->
+          <div v-if="selectedBookmarks.length > 0" class="batch-actions">
+            <span class="selected-count">已选择 {{ selectedBookmarks.length }} 个书签</span>
+            <button @click="batchDelete" class="btn btn-danger btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
               </svg>
-              添加书签
+              批量删除
             </button>
-            
-            <div class="filters">
-              <select 
-                v-model="selectedCategory" 
-                class="select" 
-                @change="filterByCategory"
-              >
-                <option value="0">全部分类</option>
-                <option 
-                  v-for="category in categories" 
-                  :key="category.id" 
-                  :value="category.id"
-                >
-                  {{ category.name }}
-                </option>
-              </select>
-              
-              <select 
-                v-model="selectedTagsFilter" 
-                class="select" 
-                multiple 
-                @change="filterByTags"
-              >
-                <option 
-                  v-for="tag in tags" 
-                  :key="tag.id" 
-                  :value="tag.id"
-                >
-                  {{ tag.name }}
-                </option>
-              </select>
-            </div>
           </div>
           
-          <div class="toolbar-right">
-            <button 
-              @click="batchDelete" 
-              class="btn btn-danger" 
-              :disabled="selectedBookmarks.length === 0"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                <line x1="10" y1="11" x2="10" y2="17"></line>
-                <line x1="14" y1="11" x2="14" y2="17"></line>
+          <!-- 导入导出 -->
+          <div class="import-export">
+            <button @click="exportBookmarks" class="btn btn-ghost btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              批量删除 ({{ selectedBookmarks.length }})
+              导出
             </button>
-            <button @click="toRecycleBin" class="btn btn-secondary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <button @click="importBookmarks" class="btn btn-ghost btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              回收站
+              导入
             </button>
           </div>
-        </div>
-
-        <!-- Layout Switch -->
-        <div class="layout-switch">
-          <div class="switch-label">布局：</div>
-          <div class="switch-buttons">
+          
+          <!-- 布局切换 -->
+          <div class="layout-switch-buttons">
             <button 
-              class="btn btn-ghost" 
-              :class="{ active: layout === 'card' }"
-              @click="layout = 'card'"
+              @click="layout = 'card'" 
+              :class="['btn', 'btn-ghost', 'btn-sm', layout === 'card' ? 'active' : '']"
+              data-tooltip="卡片布局"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="7" height="7"></rect>
@@ -201,107 +204,233 @@
                 <rect x="14" y="14" width="7" height="7"></rect>
                 <rect x="3" y="14" width="7" height="7"></rect>
               </svg>
-              卡片
             </button>
             <button 
-              class="btn btn-ghost" 
-              :class="{ active: layout === 'list' }"
-              @click="layout = 'list'"
+              @click="layout = 'list'" 
+              :class="['btn', 'btn-ghost', 'btn-sm', layout === 'list' ? 'active' : '']"
+              data-tooltip="列表布局"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="8" y1="6" x2="21" y2="6"></line>
-                <line x1="8" y1="12" x2="21" y2="12"></line>
-                <line x1="8" y1="18" x2="21" y2="18"></line>
-                <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
-              列表
+            </button>
+            <button 
+              @click="layout = 'compact'" 
+              :class="['btn', 'btn-ghost', 'btn-sm', layout === 'compact' ? 'active' : '']"
+              data-tooltip="紧凑布局"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18"></path>
+                <path d="M3 12h18"></path>
+                <path d="M3 18h18"></path>
+              </svg>
             </button>
           </div>
         </div>
-
-        <!-- Bookmark List -->
-        <div class="bookmark-list" :class="layout">
-          <div 
-            v-for="bookmark in filteredBookmarks" 
-            :key="bookmark.id"
-            class="bookmark-card card"
-          >
-            <div class="card-header">
-              <div class="card-header-left">
-                <input 
-                  type="checkbox" 
-                  v-model="selectedBookmarks" 
-                  :value="bookmark.id"
-                  class="checkbox"
-                >
+      </div>
+      
+      <!-- Content Area -->
+      <div class="content-area">
+        <!-- 分类筛选 -->
+        <div class="filter-section card">
+          <h3 class="filter-title">分类筛选</h3>
+          <div class="filter-content">
+            <div class="category-list">
+              <button 
+                @click="selectedCategory = null" 
+                :class="['category-item', selectedCategory === null ? 'active' : '']"
+              >
+                <span class="category-item-icon" :class="'category-shape-' + getCategoryIconStyle('全部').shape" :style="getCategoryIconStyle('全部')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                </span>
+                <span class="category-item-name">全部</span>
+                <span class="category-item-count">{{ bookmarks.length }}</span>
+              </button>
+              
+              <button 
+                @click="selectedCategory = 'uncategorized'" 
+                :class="['category-item', selectedCategory === 'uncategorized' ? 'active' : '']"
+              >
+                <span class="category-item-icon" :class="'category-shape-' + getCategoryIconStyle('未分类').shape" :style="getCategoryIconStyle('未分类')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                </span>
+                <span class="category-item-name">未分类</span>
+                <span class="category-item-count">{{ getCategoryCount('uncategorized') }}</span>
+              </button>
+              
+              <button 
+                v-for="category in categories" 
+                :key="category.id"
+                @click="selectedCategory = category.id" 
+                :class="['category-item', selectedCategory === category.id ? 'active' : '']"
+              >
+                <span class="category-item-icon" :class="'category-shape-' + getCategoryIconStyle(category.name).shape" :style="getCategoryIconStyle(category.name)">
+                  {{ getCategoryIconStyle(category.name).icon }}
+                </span>
+                <span class="category-item-name">{{ category.name }}</span>
+                <span class="category-item-count">{{ getCategoryCount(category.id) }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 书签列表 -->
+        <div class="bookmark-section">
+          <!-- Card Layout -->
+          <div v-if="layout === 'card'" class="bookmark-grid" ref="cardContainer">
+            <div 
+              v-for="(bookmark, index) in filteredBookmarks" 
+              :key="bookmark.id"
+              :data-index="index"
+              class="bookmark-card card"
+              @mouseenter="showPreview(bookmark, $event)"
+              @mouseleave="hidePreview"
+            >
+              <div class="card-header">
                 <h3 class="bookmark-title">{{ bookmark.title }}</h3>
+                <div class="card-actions">
+                  <button @click="toEditBookmark(bookmark.id)" class="btn btn-ghost btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button @click="deleteBookmark(bookmark.id)" class="btn btn-ghost btn-sm danger">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <div class="card-actions">
-                <button @click="toEditBookmark(bookmark.id)" class="btn btn-ghost btn-sm">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                  </svg>
-                </button>
-                <button @click="deleteBookmark(bookmark.id)" class="btn btn-ghost btn-sm danger">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                </button>
+              <div class="card-body">
+                <a :href="bookmark.url" target="_blank" class="bookmark-url">{{ bookmark.url }}</a>
+                <p v-if="bookmark.description" class="bookmark-description">{{ bookmark.description }}</p>
+                <div class="card-footer">
+                  <span class="category-badge">{{ getCategoryName(bookmark.categoryId) }}</span>
+                  <span class="visit-count">访问 {{ bookmark.visitCount }} 次</span>
+                  <span class="created-at">{{ formatDate(bookmark.createdAt) }}</span>
+                </div>
               </div>
             </div>
-            <div class="card-body">
-              <a :href="bookmark.url" target="_blank" class="bookmark-url">{{ bookmark.url }}</a>
-              <p v-if="bookmark.description" class="bookmark-description">{{ bookmark.description }}</p>
-              <div class="card-footer">
-                <span class="category-badge">{{ getCategoryName(bookmark.categoryId) }}</span>
-                <span class="visit-count">访问 {{ bookmark.visitCount }} 次</span>
-                <span class="created-at">{{ formatDate(bookmark.createdAt) }}</span>
+          </div>
+          
+          <!-- List Layout -->
+          <div v-else-if="layout === 'list'" class="bookmark-table" ref="listContainer">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" v-model="selectAll" @change="toggleSelectAll"></th>
+                  <th>标题</th>
+                  <th>链接</th>
+                  <th>描述</th>
+                  <th>分类</th>
+                  <th>创建时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(bookmark, index) in filteredBookmarks"
+                  :key="bookmark.id"
+                  :data-index="index"
+                  @mouseenter="showPreview(bookmark, $event)"
+                  @mouseleave="hidePreview"
+                >
+                  <td><input type="checkbox" v-model="selectedBookmarks" :value="bookmark.id"></td>
+                  <td>
+                    <img
+                      v-if="getFavicon(bookmark.url)"
+                      :src="getFavicon(bookmark.url)"
+                      :alt="bookmark.title"
+                      class="bookmark-favicon"
+                    >
+                    <span>{{ bookmark.title }}</span>
+                  </td>
+                  <td><a :href="bookmark.url" target="_blank">{{ bookmark.url }}</a></td>
+                  <td>{{ bookmark.description }}</td>
+                  <td>{{ getCategoryName(bookmark.categoryId) }}</td>
+                  <td>{{ formatDate(bookmark.createdAt, 'date') }}</td>
+                  <td>
+                    <div class="table-actions">
+                      <button @click="toEditBookmark(bookmark.id)" class="btn btn-ghost btn-sm">编辑</button>
+                      <button @click="deleteBookmark(bookmark.id)" class="btn btn-ghost btn-sm danger">删除</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Compact Layout -->
+          <div v-else-if="layout === 'compact'" class="bookmark-compact" ref="compactContainer">
+            <div 
+              v-for="(bookmark, index) in filteredBookmarks" 
+              :key="bookmark.id"
+              :data-index="index"
+              class="bookmark-item card"
+              @mouseenter="showPreview(bookmark, $event)"
+              @mouseleave="hidePreview"
+            >
+              <div class="bookmark-item-content">
+                <img
+                  v-if="getFavicon(bookmark.url)"
+                  :src="getFavicon(bookmark.url)"
+                  :alt="bookmark.title"
+                  class="bookmark-favicon"
+                >
+                <div class="bookmark-item-info">
+                  <h4 class="bookmark-item-title">{{ bookmark.title }}</h4>
+                  <p class="bookmark-item-url">{{ bookmark.url }}</p>
+                </div>
+                <div class="bookmark-item-actions">
+                  <span class="category-badge">{{ getCategoryName(bookmark.categoryId) }}</span>
+                  <button @click="toEditBookmark(bookmark.id)" class="btn btn-ghost btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button @click="deleteBookmark(bookmark.id)" class="btn btn-ghost btn-sm danger">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 悬停预览 -->
+          <div
+            v-if="previewBookmark"
+            class="bookmark-preview"
+            :style="previewStyle"
+          >
+            <div class="preview-content">
+              <h4 class="preview-title">{{ previewBookmark.title }}</h4>
+              <p class="preview-url">{{ previewBookmark.url }}</p>
+              <p v-if="previewBookmark.description" class="preview-description">{{ previewBookmark.description }}</p>
+              <div class="preview-meta">
+                <span class="preview-category">{{ getCategoryName(previewBookmark.categoryId) }}</span>
+                <span class="preview-date">{{ formatDate(previewBookmark.createdAt) }}</span>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- List Layout -->
-        <div v-if="layout === 'list'" class="bookmark-table card">
-          <table class="table">
-            <thead>
-              <tr>
-                <th><input type="checkbox" v-model="selectAll" @change="toggleSelectAll"></th>
-                <th>标题</th>
-                <th>网址</th>
-                <th>描述</th>
-                <th>分类</th>
-                <th>访问次数</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="bookmark in filteredBookmarks" :key="bookmark.id">
-                <td><input type="checkbox" v-model="selectedBookmarks" :value="bookmark.id"></td>
-                <td>{{ bookmark.title }}</td>
-                <td><a :href="bookmark.url" target="_blank">{{ bookmark.url }}</a></td>
-                <td>{{ bookmark.description }}</td>
-                <td>{{ getCategoryName(bookmark.categoryId) }}</td>
-                <td>{{ bookmark.visitCount }}</td>
-                <td>{{ formatDate(bookmark.createdAt) }}</td>
-                <td>
-                  <div class="table-actions">
-                    <button @click="toEditBookmark(bookmark.id)" class="btn btn-ghost btn-sm">编辑</button>
-                    <button @click="deleteBookmark(bookmark.id)" class="btn btn-ghost btn-sm danger">删除</button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
+        
         <!-- Empty State -->
-        <div v-if="filteredBookmarks.length === 0" class="empty-state card">
+        <div v-if="filteredBookmarks.length === 0" class="empty-state">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-icon">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
@@ -320,41 +449,39 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import { useThemeStore } from '../stores/theme'
-import axios from 'axios'
+import axios from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
 const themeStore = useThemeStore()
 
-const searchKeyword = ref('')
-const selectedCategory = ref('0')
-const selectedTagsFilter = ref([])
-const layout = ref('card')
-const selectedBookmarks = ref([])
-const selectAll = ref(false)
-
+// 响应式数据
 const bookmarks = ref([])
 const categories = ref([])
 const tags = ref([])
+const searchKeyword = ref('')
+const selectedCategory = ref(null)
+const selectedBookmarks = ref([])
+const selectAll = ref(false)
+const layout = ref('card')
+const previewBookmark = ref(null)
+const previewStyle = ref({})
+const sidebarVisible = ref(true)
 
+// 计算属性
 const filteredBookmarks = computed(() => {
   let result = [...bookmarks.value]
   
   // 按分类筛选
-  if (selectedCategory.value !== '0') {
-    result = result.filter(bookmark => bookmark.categoryId == selectedCategory.value)
+  if (selectedCategory.value) {
+    if (selectedCategory.value === 'uncategorized') {
+      result = result.filter(bookmark => !bookmark.categoryId)
+    } else {
+      result = result.filter(bookmark => bookmark.categoryId == selectedCategory.value)
+    }
   }
   
-  // 按标签筛选
-  if (selectedTagsFilter.value.length > 0) {
-    result = result.filter(bookmark => {
-      // 假设bookmark.tags是标签ID的数组
-      const bookmarkTags = bookmark.tags || []
-      return selectedTagsFilter.value.every(tagId => bookmarkTags.includes(tagId))
-    })
-  }
-  
-  // 按关键词搜索
+  // 按搜索关键词筛选
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
     result = result.filter(bookmark => 
@@ -364,24 +491,16 @@ const filteredBookmarks = computed(() => {
     )
   }
   
-  // 按置顶和收藏排序
-  result.sort((a, b) => {
-    if (a.isPinned && !b.isPinned) return -1
-    if (!a.isPinned && b.isPinned) return 1
-    if (a.isStarred && !b.isStarred) return -1
-    if (!a.isStarred && b.isStarred) return 1
-    return new Date(b.createdAt) - new Date(a.createdAt)
-  })
-  
   return result
 })
 
-const toAddBookmark = () => {
-  router.push('/bookmarks/add')
+// 方法
+const toggleSidebar = () => {
+  sidebarVisible.value = !sidebarVisible.value
 }
 
-const toRecycleBin = () => {
-  router.push('/recycle-bin')
+const toAddBookmark = () => {
+  router.push('/bookmarks/add')
 }
 
 const toEditBookmark = (id) => {
@@ -392,24 +511,31 @@ const searchBookmarks = () => {
   // 搜索逻辑已在computed中实现
 }
 
-const filterByCategory = () => {
-  // 分类筛选逻辑已在computed中实现
-}
-
-const filterByTags = () => {
-  // 标签筛选逻辑已在computed中实现
+const getFavicon = (url) => {
+  try {
+    const domain = new URL(url).hostname
+    return `https://f1.allesedv.com/icons?url=${domain}&size=16`
+  } catch (error) {
+    return null
+  }
 }
 
 const deleteBookmark = async (id) => {
+  if (!userStore.user?.id) {
+    console.error('用户未登录')
+    alert('请先登录')
+    return
+  }
+  
   if (confirm('确定要删除这个书签吗？')) {
     try {
-      await axios.delete(`/api/bookmarks/${id}`)
-      bookmarks.value = bookmarks.value.filter(bookmark => bookmark.id !== id)
+      await axios.delete(`/bookmarks/${id}`)
+      bookmarks.value = bookmarks.value.filter(bookmark => bookmark.id !== id)  
       alert('删除成功')
     } catch (error) {
       console.error('删除书签失败:', error)
       // 失败时仍更新本地数据
-      bookmarks.value = bookmarks.value.filter(bookmark => bookmark.id !== id)
+      bookmarks.value = bookmarks.value.filter(bookmark => bookmark.id !== id)  
       alert('删除成功')
     }
   }
@@ -418,12 +544,18 @@ const deleteBookmark = async (id) => {
 const batchDelete = async () => {
   if (selectedBookmarks.value.length === 0) return
   
-  if (confirm(`确定要删除选中的${selectedBookmarks.value.length}个书签吗？`)) {
+  if (!userStore.user?.id) {
+    console.error('用户未登录')
+    alert('请先登录')
+    return
+  }
+  
+  if (confirm(`确定要删除选中的${selectedBookmarks.value.length}个书签吗？`)) { 
     try {
       // 这里应该调用后端API批量删除书签
       // 由于没有批量删除接口，这里逐个删除
       for (const id of selectedBookmarks.value) {
-        await axios.delete(`/api/bookmarks/${id}`)
+        await axios.delete(`/bookmarks/${id}`)
       }
       bookmarks.value = bookmarks.value.filter(bookmark => !selectedBookmarks.value.includes(bookmark.id))
       selectedBookmarks.value = []
@@ -440,43 +572,486 @@ const batchDelete = async () => {
   }
 }
 
-const toggleSelectAll = () => {
-  if (selectAll.value) {
-    selectedBookmarks.value = bookmarks.value.map(bookmark => bookmark.id)
-  } else {
-    selectedBookmarks.value = []
-  }
-}
-
 const getCategoryName = (categoryId) => {
+  if (categoryId === 'uncategorized') return '未分类'
   if (!categoryId) return '未分类'
   const category = categories.value.find(c => c.id == categoryId)
   return category ? category.name : '未知分类'
 }
 
-const formatDate = (dateString) => {
+// 全选/取消全选书签
+const toggleSelectAll = () => {
+  selectAll.value = !selectAll.value
+  if (selectAll.value) {
+    // 全选
+    selectedBookmarks.value = filteredBookmarks.value.map(bookmark => bookmark.id)
+  } else {
+    // 取消全选
+    selectedBookmarks.value = []
+  }
+}
+
+const getCategoryCount = (categoryId) => {
+  if (categoryId === 'uncategorized') {
+    return bookmarks.value.filter(bookmark => !bookmark.categoryId).length      
+  }
+  return bookmarks.value.filter(bookmark => bookmark.categoryId == categoryId).length
+}
+
+const formatDate = (dateString, format = 'full') => {
   if (!dateString) return ''
   const date = new Date(dateString)
+  if (format === 'date') {
+    return date.toLocaleDateString()
+  }
   return date.toLocaleString()
 }
 
+const showPreview = (bookmark, event) => {
+  previewBookmark.value = bookmark
+  const rect = event.currentTarget.getBoundingClientRect()
+  previewStyle.value = {
+    top: `${rect.bottom + window.scrollY + 10}px`,
+    left: `${rect.left + window.scrollX}px`
+  }
+}
+
+const hidePreview = () => {
+  previewBookmark.value = null
+}
+
+// 导出书签
+const exportBookmarks = () => {
+  const format = prompt('请选择导出格式：\n1. JSON\n2. CSV\n\n输入数字选择：')
+  
+  if (format === '1') {
+    exportAsJSON()
+  } else if (format === '2') {
+    exportAsCSV()
+  } else if (format !== null) {
+    alert('请选择有效的格式')
+  }
+}
+
+// 导出为JSON格式
+const exportAsJSON = () => {
+  const exportData = {
+    bookmarks: bookmarks.value,
+    categories: categories.value,
+    exportDate: new Date().toISOString(),
+    version: '1.0'
+  }
+  
+  const jsonString = JSON.stringify(exportData, null, 2)
+  const blob = new Blob([jsonString], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `bookmarks_${new Date().toISOString().split('T')[0]}.json`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+  
+  alert('书签已导出为JSON格式')
+}
+
+// 导出为CSV格式
+const exportAsCSV = () => {
+  const headers = ['ID', '标题', '网址', '描述', '分类', '访问次数', '创建时间']
+  const rows = bookmarks.value.map(bookmark => [
+    bookmark.id,
+    `"${bookmark.title.replace(/"/g, '""')}"`,
+    `"${bookmark.url}"`,
+    `"${bookmark.description ? bookmark.description.replace(/"/g, '""') : ''}"`,
+    `"${getCategoryName(bookmark.categoryId)}"`,
+    bookmark.visitCount,
+    bookmark.createdAt
+  ])
+  
+  const csvContent = [
+    headers.join(','),
+    ...rows.map(row => row.join(','))
+  ].join('\n')
+  
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `bookmarks_${new Date().toISOString().split('T')[0]}.csv`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+  
+  alert('书签已导出为CSV格式')
+}
+
+// 导入书签
+const importBookmarks = () => {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = '.json,.html'
+  input.onchange = async (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      await handleFile(file)
+    }
+  }
+  input.click()
+}
+
+// 处理文件上传
+const handleFile = async (file) => {
+  const reader = new FileReader()
+  reader.onload = async (e) => {
+    const content = e.target.result
+    if (file.name.endsWith('.json')) {
+      await importFromJSON(content)
+    } else if (file.name.endsWith('.html')) {
+      await importFromHTML(content)
+    } else {
+      alert('不支持的文件格式，请选择 .json 或 .html 文件')
+    }
+  }
+  reader.readAsText(file)
+}
+
+// 从JSON导入
+const importFromJSON = async (jsonText) => {
+  try {
+    const importData = JSON.parse(jsonText)
+    
+    // 检查数据格式
+    if (!importData.bookmarks || !Array.isArray(importData.bookmarks)) {
+      throw new Error('无效的JSON文件格式')
+    }
+    
+    // 导入书签
+    let successCount = 0
+    for (const bookmarkData of importData.bookmarks) {
+      try {
+        // 确保书签数据包含必要字段
+        const bookmark = {
+          title: bookmarkData.title || '未命名',
+          url: bookmarkData.url,
+          description: bookmarkData.description || '',
+          categoryId: bookmarkData.categoryId,
+          visitCount: bookmarkData.visitCount || 0,
+          createdAt: bookmarkData.createdAt || new Date().toISOString(),
+          userId: userStore.user?.id
+        }
+        
+        await axios.post('/bookmarks', bookmark)
+        successCount++
+      } catch (error) {
+        console.error('导入书签失败:', error)
+        // 如果导入失败，继续处理其他书签
+      }
+    }
+    
+    // 重新获取书签列表
+    await fetchBookmarks()
+    
+    alert(`成功导入 ${successCount} 个书签`)
+  } catch (error) {
+    console.error('导入书签失败:', error)
+    alert('导入失败，请检查文件格式')
+  }
+}
+
+// 从HTML导入（Chrome/Firefox书签格式）
+const importFromHTML = async (htmlText) => {
+  try {
+    // 解析HTML
+    const parser = new DOMParser()
+    const doc = parser.parseFromString(htmlText, 'text/html')
+    
+    // 递归解析文件夹结构
+    const categoryMap = new Map()
+    
+    // 首先获取所有分类（去重）
+    const folderNodes = doc.querySelectorAll('H3, h3')
+    const categoriesToCreate = []
+    const folderNames = new Set()
+    
+    folderNodes.forEach(node => {
+      const folderName = node.textContent.trim()
+      if (folderName && !folderNames.has(folderName)) {
+        // 检查分类是否已经存在
+        const existingCategory = categories.value.find(c => c.name === folderName)
+        if (existingCategory) {
+          categoryMap.set(folderName, existingCategory.id)
+        } else {
+          folderNames.add(folderName)
+          categoriesToCreate.push({
+            name: folderName,
+            userId: userStore.user?.id
+          })
+          categoryMap.set(folderName, null) // 暂时设为null，后续会更新为实际ID
+        }
+      }
+    })
+    
+    // 创建分类
+    if (categoriesToCreate.length > 0) {
+      for (const categoryData of categoriesToCreate) {
+        try {
+          const response = await axios.post('/categories', categoryData)
+          categoryMap.set(categoryData.name, response.data.id)
+        } catch (error) {
+          console.error('创建分类失败:', error)
+          // 如果创建失败，继续处理其他分类
+        }
+      }
+    }
+    
+    // 重新获取分类列表
+    await fetchCategories()
+    
+    // 更新categoryMap，确保分类ID正确
+    categories.value.forEach(category => {
+      categoryMap.set(category.name, category.id)
+    })
+    
+    // 解析书签并设置分类
+    const importedBookmarks = []
+    
+    // 递归函数：解析书签和文件夹
+    function parseBookmarks(node, currentCategoryId = null) {
+      let child = node.firstChild
+      while (child) {
+        if (child.nodeType === 1) {
+          const tagName = child.tagName.toUpperCase()
+          if (tagName === 'A') {
+            // 书签
+            const url = child.getAttribute('href')
+            const title = child.textContent.trim()
+            if (url && !url.startsWith('javascript:') && !url.startsWith('file://')) {
+              // 如果没有标题，使用URL作为标题
+              const bookmarkTitle = title || url
+              importedBookmarks.push({
+                title: bookmarkTitle,
+                url,
+                description: '',
+                categoryId: currentCategoryId,
+                visitCount: 0,
+                createdAt: new Date().toISOString(),
+                userId: userStore.user?.id
+              })
+            }
+          } else if (tagName === 'H3') {
+            // 文件夹
+            const folderName = child.textContent.trim()
+            const categoryId = categoryMap.get(folderName)
+            // 找到下一个DL节点，跳过中间的其他标签
+            let nextSibling = child.nextSibling
+            while (nextSibling) {
+              if (nextSibling.nodeType === 1 && nextSibling.tagName.toUpperCase() === 'DL') {
+                parseBookmarks(nextSibling, categoryId)
+                break
+              }
+              nextSibling = nextSibling.nextSibling
+            }
+          } else if (tagName === 'DL') {
+            // 文件夹内容
+            parseBookmarks(child, currentCategoryId)
+          } else if (tagName === 'DT') {
+            // 书签或文件夹的容器
+            parseBookmarks(child, currentCategoryId)
+          }
+        }
+        child = child.nextSibling
+      }
+    }
+    
+    // 开始解析
+    const rootDl = doc.querySelector('DL')
+    if (rootDl) {
+      parseBookmarks(rootDl)
+    } else {
+      // 尝试查找所有DL元素
+      const allDlElements = doc.querySelectorAll('DL')
+      if (allDlElements.length > 0) {
+        parseBookmarks(allDlElements[0])
+      } else {
+        // 尝试直接查找所有A标签
+        const allATags = doc.querySelectorAll('a[href]')
+        allATags.forEach(node => {
+          const url = node.getAttribute('href')
+          const title = node.textContent.trim()
+          if (url && !url.startsWith('javascript:') && !url.startsWith('file://')) {
+            // 如果没有标题，使用URL作为标题
+            const bookmarkTitle = title || url
+            importedBookmarks.push({
+              title: bookmarkTitle,
+              url,
+              description: '',
+              categoryId: null,
+              visitCount: 0,
+              createdAt: new Date().toISOString(),
+              userId: userStore.user?.id
+            })
+          }
+        })
+      }
+    }
+    
+    // 去重，避免重复导入
+    const uniqueBookmarks = []
+    const seenUrls = new Set()
+    
+    // 先收集现有的书签URL，避免重复导入
+    const existingBookmarkUrls = new Set()
+    bookmarks.value.forEach(bookmark => {
+      existingBookmarkUrls.add(bookmark.url)
+    })
+    
+    importedBookmarks.forEach(bookmark => {
+      // 检查是否已经存在相同URL的书签
+      if (!seenUrls.has(bookmark.url) && !existingBookmarkUrls.has(bookmark.url)) {
+        uniqueBookmarks.push(bookmark)
+        seenUrls.add(bookmark.url)
+      }
+    })
+    
+    // 导入书签
+    let successCount = 0
+    for (const bookmarkData of uniqueBookmarks) {
+      try {
+        await axios.post('/bookmarks', bookmarkData)
+        successCount++
+      } catch (error) {
+        console.error('导入书签失败:', error)
+        // 如果导入失败，继续处理其他书签
+      }
+    }
+    
+    // 重新获取书签列表
+    await fetchBookmarks()
+    
+    alert(`成功导入 ${successCount} 个书签，跳过 ${importedBookmarks.length - successCount} 个重复书签`)
+  } catch (error) {
+    console.error('导入书签失败:', error)
+    alert('导入失败，请检查文件格式')
+  }
+}
+
+// 分类图标样式
+const getCategoryIconStyle = (categoryName) => {
+  const categoryConfig = {
+    '学习': { 
+      backgroundColor: '#3b82f6', 
+      color: '#ffffff',
+      icon: '📚',
+      shape: 'circle'
+    },
+    '工作': { 
+      backgroundColor: '#10b981', 
+      color: '#ffffff',
+      icon: '💼',
+      shape: 'circle'
+    },
+    '娱乐': { 
+      backgroundColor: '#f59e0b', 
+      color: '#ffffff',
+      icon: '🎮',
+      shape: 'circle'
+    },
+    '设计': { 
+      backgroundColor: '#8b5cf6', 
+      color: '#ffffff',
+      icon: '🎨',
+      shape: 'circle'
+    },
+    '开发': { 
+      backgroundColor: '#ef4444', 
+      color: '#ffffff',
+      icon: '💻',
+      shape: 'circle'
+    },
+    '生活': { 
+      backgroundColor: '#ec4899', 
+      color: '#ffffff',
+      icon: '🏠',
+      shape: 'circle'
+    },
+    '工具': { 
+      backgroundColor: '#6366f1', 
+      color: '#ffffff',
+      icon: '🔧',
+      shape: 'circle'
+    },
+    '新闻': { 
+      backgroundColor: '#06b6d4', 
+      color: '#ffffff',
+      icon: '📰',
+      shape: 'circle'
+    },
+    '其他': { 
+      backgroundColor: '#6b7280', 
+      color: '#ffffff',
+      icon: '📦',
+      shape: 'circle'
+    }
+  }
+  
+  // 为未在映射中的分类生成样式
+  if (!categoryConfig[categoryName]) {
+    // 生成哈希颜色
+    let hash = 0
+    for (let i = 0; i < categoryName.length; i++) {
+      hash = categoryName.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    
+    const color = `hsl(${(hash % 360)}, 70%, 60%)`
+    
+    // 随机选择形状
+    const shapes = ['circle', 'square', 'rounded']
+    const shape = shapes[Math.abs(hash) % shapes.length]
+    
+    // 使用第一个字符作为图标
+    const icon = categoryName.charAt(0)
+    
+    return {
+      backgroundColor: color,
+      color: '#ffffff',
+      icon: icon,
+      shape: shape,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }
+  
+  return {
+    ...categoryConfig[categoryName],
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  }
+}
+
+// 主题切换
+const toggleTheme = () => {
+  themeStore.toggleTheme()
+}
+
+// 登出
 const logout = () => {
   userStore.logout()
   router.push('/')
 }
 
-const toggleTheme = () => {
-  themeStore.toggleTheme()
-}
-
+// 获取书签数据
 const fetchBookmarks = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/bookmarks/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/bookmarks/user/${userStore.user.id}`)    
     bookmarks.value = response.data
   } catch (error) {
     console.error('获取书签失败:', error)
@@ -504,14 +1079,15 @@ const fetchBookmarks = async () => {
   }
 }
 
+// 获取分类数据
 const fetchCategories = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/categories/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/categories/user/${userStore.user.id}`)
     categories.value = response.data
   } catch (error) {
     console.error('获取分类失败:', error)
@@ -524,14 +1100,15 @@ const fetchCategories = async () => {
   }
 }
 
+// 获取标签数据
 const fetchTags = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/tags/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/tags/user/${userStore.user.id}`)
     tags.value = response.data
   } catch (error) {
     console.error('获取标签失败:', error)
@@ -544,505 +1121,10 @@ const fetchTags = async () => {
   }
 }
 
+// 组件挂载后获取数据
 onMounted(() => {
   fetchBookmarks()
   fetchCategories()
   fetchTags()
 })
 </script>
-
-<style scoped>
-.bookmark-list-layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-light);
-  width: 260px;
-  height: 100vh;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 100;
-}
-
-.sidebar-header {
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--primary);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--space-md);
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 4px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  width: 100%;
-}
-
-.nav-item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Main Content */
-.main-content {
-  flex: 1;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Top Navigation */
-.top-nav {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-lg);
-  position: sticky;
-  top: 0;
-  z-index: 99;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: 8px 14px;
-  width: 320px;
-  transition: all 0.2s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.search-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text-primary);
-  width: 100%;
-}
-
-.search-input:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-/* Page Content */
-.page-content {
-  flex: 1;
-  padding: var(--space-xl);
-  overflow-y: auto;
-}
-
-/* Page Header */
-.page-header {
-  margin-bottom: var(--space-xl);
-  padding: var(--space-lg);
-  background: var(--bg-primary);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-light);
-}
-
-.page-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.page-header p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-/* Toolbar */
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-lg);
-  margin-bottom: var(--space-lg);
-}
-
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.filters {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-.select {
-  padding: 10px 16px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 120px;
-}
-
-.select:focus {
-  outline: none;
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.toolbar-right {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-/* Layout Switch */
-.layout-switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-  padding: var(--space-md);
-  background: var(--bg-primary);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-light);
-}
-
-.switch-label {
-  font-size: 14px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.switch-buttons {
-  display: flex;
-  gap: 4px;
-  background: var(--bg-secondary);
-  padding: 6px;
-  border-radius: var(--radius-md);
-}
-
-.switch-buttons .btn {
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-}
-
-.switch-buttons .btn.active {
-  background: var(--bg-primary);
-  box-shadow: var(--shadow-sm);
-  color: var(--text-primary);
-}
-
-/* Bookmark List */
-.bookmark-list {
-  margin-bottom: var(--space-xl);
-}
-
-.bookmark-list.card {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: var(--space-lg);
-}
-
-.bookmark-card {
-  transition: all 0.2s ease;
-  padding: var(--space-lg);
-}
-
-.bookmark-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--space-md);
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.card-header-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex: 1;
-}
-
-.checkbox {
-  margin-top: 4px;
-  width: 18px;
-  height: 18px;
-}
-
-.bookmark-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.card-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
-.btn-sm svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn-sm.danger {
-  color: var(--error);
-}
-
-.btn-sm.danger:hover {
-  background: #fee2e2;
-}
-
-.card-body {
-  padding: 0;
-}
-
-.bookmark-url {
-  display: block;
-  color: var(--primary);
-  text-decoration: none;
-  font-size: 14px;
-  margin-bottom: var(--space-sm);
-  word-break: break-all;
-  padding: 8px 0;
-}
-
-.bookmark-url:hover {
-  text-decoration: underline;
-}
-
-.bookmark-description {
-  font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin: 0 0 var(--space-md) 0;
-  padding: 8px 0;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: var(--text-muted);
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--border-light);
-}
-
-.category-badge {
-  background: var(--primary-soft);
-  color: var(--primary);
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-
-/* Table Layout */
-.bookmark-table {
-  margin-bottom: var(--space-xl);
-  overflow: hidden;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th,
-.table td {
-  padding: 16px 20px;
-  text-align: left;
-  border-bottom: 1px solid var(--border-light);
-}
-
-.table th {
-  background: var(--bg-secondary);
-  font-weight: 600;
-  color: var(--text-primary);
-  font-size: 14px;
-}
-
-.table td {
-  font-size: 14px;
-  color: var(--text-primary);
-}
-
-.table td a {
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.table td a:hover {
-  text-decoration: underline;
-}
-
-.table-actions {
-  display: flex;
-  gap: 8px;
-}
-
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: var(--space-2xl);
-  margin-bottom: var(--space-xl);
-}
-
-.empty-icon {
-  width: 64px;
-  height: 64px;
-  color: var(--text-muted);
-  margin-bottom: var(--space-lg);
-}
-
-.empty-state h3 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.empty-state p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin-bottom: var(--space-lg);
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-  }
-  
-  .sidebar.open {
-    transform: translateX(0);
-  }
-  
-  .main-content {
-    margin-left: 0;
-  }
-  
-  .bookmark-list.card {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
-}
-
-@media (max-width: 768px) {
-  .search-box {
-    width: 200px;
-  }
-  
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-md);
-  }
-  
-  .toolbar-left,
-  .toolbar-right {
-    justify-content: center;
-  }
-  
-  .bookmark-list.card {
-    grid-template-columns: 1fr;
-  }
-  
-  .card-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-}
-</style>

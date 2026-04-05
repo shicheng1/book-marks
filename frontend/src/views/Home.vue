@@ -7,7 +7,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>BookmarkHub</span>
+          <span class="gradient-text">BookmarkHub</span>
         </div>
       </div>
       
@@ -28,6 +28,14 @@
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
           <span>书签管理</span>
+        </router-link>
+        
+        <router-link v-if="userStore.isLoggedIn" to="/bookmark-view" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>书签查看</span>
         </router-link>
         
         <router-link v-if="userStore.isLoggedIn" to="/user/profile" class="nav-item">
@@ -73,7 +81,7 @@
     <!-- Main Content -->
     <main class="main-content">
       <!-- Top Navigation -->
-      <header class="top-nav">
+      <header class="top-nav glassmorphism">
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
             <circle cx="11" cy="11" r="8"></circle>
@@ -83,7 +91,7 @@
         </div>
         
         <div class="nav-actions">
-          <button class="btn btn-ghost" @click="toggleTheme">
+          <button class="btn btn-ghost tooltip" data-tooltip="切换主题">
             <svg v-if="themeStore.isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="5"></circle>
               <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -98,8 +106,8 @@
             </svg>
           </button>
           
-          <div v-if="userStore.isLoggedIn" class="avatar avatar-sm">
-            {{ userStore.userInfo?.username?.charAt(0)?.toUpperCase() || 'U' }}
+          <div v-if="userStore.isLoggedIn" class="avatar avatar-sm tooltip" data-tooltip="个人资料">
+            {{ userStore.user?.username?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
         </div>
       </header>
@@ -107,9 +115,9 @@
       <!-- Page Content -->
       <div class="page-content">
         <!-- Welcome Section -->
-        <section class="welcome-section">
+        <section class="welcome-section animate-fade-in">
           <div class="welcome-header">
-            <h1>管理您的数字世界</h1>
+            <h1>管理您的<span class="gradient-text">数字世界</span></h1>
             <p class="text-secondary">一个优雅、智能的书签管理系统，帮助您收藏、分类、搜索和分享您喜爱的网页。</p>
           </div>
           
@@ -137,7 +145,7 @@
           <h2 class="section-title">核心功能</h2>
           
           <div class="features-grid">
-            <div class="feature-card card">
+            <div class="feature-card card card-hover-lift animate-fade-in" style="animation-delay: 0.1s;">
               <div class="feature-icon blue">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
@@ -147,7 +155,7 @@
               <p class="text-secondary">自动识别网页内容，智能分类整理您的书签</p>
             </div>
             
-            <div class="feature-card card">
+            <div class="feature-card card card-hover-lift animate-fade-in" style="animation-delay: 0.2s;">
               <div class="feature-icon purple">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"></circle>
@@ -158,7 +166,7 @@
               <p class="text-secondary">支持标题、描述、标签等多维度搜索</p>
             </div>
             
-            <div class="feature-card card">
+            <div class="feature-card card card-hover-lift animate-fade-in" style="animation-delay: 0.3s;">
               <div class="feature-icon green">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -170,7 +178,7 @@
               <p class="text-secondary">多设备实时同步，随时随地访问您的书签</p>
             </div>
             
-            <div class="feature-card card">
+            <div class="feature-card card card-hover-lift animate-fade-in" style="animation-delay: 0.4s;">
               <div class="feature-icon orange">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -188,18 +196,34 @@
         <!-- Stats Section -->
         <section class="stats-section">
           <div class="stats-grid">
-            <div class="stat-card card">
+            <div class="stat-card card card-hover-scale animate-fade-in" style="animation-delay: 0.5s;">
               <div class="stat-value">10K+</div>
               <div class="stat-label text-secondary">活跃用户</div>
             </div>
-            <div class="stat-card card">
+            <div class="stat-card card card-hover-scale animate-fade-in" style="animation-delay: 0.6s;">
               <div class="stat-value">1M+</div>
               <div class="stat-label text-secondary">书签管理</div>
             </div>
-            <div class="stat-card card">
+            <div class="stat-card card card-hover-scale animate-fade-in" style="animation-delay: 0.7s;">
               <div class="stat-value">99.9%</div>
               <div class="stat-label text-secondary">服务可用性</div>
             </div>
+          </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section card glassmorphism animate-fade-in" style="animation-delay: 0.8s;">
+          <div class="cta-content">
+            <h2>开始管理您的书签</h2>
+            <p class="text-secondary">立即注册，体验智能书签管理的便捷</p>
+          </div>
+          <div class="cta-actions">
+            <button v-if="!userStore.isLoggedIn" @click="toRegister" class="btn btn-primary">
+              免费注册
+            </button>
+            <button v-else @click="toBookmarks" class="btn btn-primary">
+              管理书签
+            </button>
           </div>
         </section>
       </div>
@@ -218,6 +242,10 @@ const themeStore = useThemeStore()
 
 const toLogin = () => {
   router.push('/login')
+}
+
+const toRegister = () => {
+  router.push('/register')
 }
 
 const toBookmarks = () => {
@@ -240,79 +268,6 @@ const toggleTheme = () => {
   min-height: 100vh;
 }
 
-/* Sidebar */
-.sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-light);
-  width: 260px;
-  height: 100vh;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 100;
-}
-
-.sidebar-header {
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--primary);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--space-md);
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 4px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  width: 100%;
-}
-
-.nav-item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* Main Content */
 .main-content {
   flex: 1;
@@ -323,8 +278,6 @@ const toggleTheme = () => {
 
 /* Top Navigation */
 .top-nav {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
   height: 64px;
   display: flex;
   align-items: center;
@@ -332,7 +285,8 @@ const toggleTheme = () => {
   padding: 0 var(--space-lg);
   position: sticky;
   top: 0;
-  z-index: 99;
+  z-index: var(--z-sticky);
+  transition: all var(--transition-normal);
 }
 
 .search-box {
@@ -344,18 +298,25 @@ const toggleTheme = () => {
   border-radius: var(--radius-md);
   padding: 8px 14px;
   width: 320px;
-  transition: all 0.2s ease;
+  transition: all var(--transition-normal);
 }
 
 .search-box:focus-within {
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
 }
 
 .search-icon {
   width: 18px;
   height: 18px;
   color: var(--text-muted);
+  transition: all var(--transition-normal);
+}
+
+.search-box:focus-within .search-icon {
+  color: var(--primary);
+  transform: scale(1.1);
 }
 
 .search-input {
@@ -387,32 +348,59 @@ const toggleTheme = () => {
   flex: 1;
   padding: var(--space-xl);
   overflow-y: auto;
+  background: var(--bg-gradient);
 }
 
 /* Welcome Section */
 .welcome-section {
   margin-bottom: var(--space-2xl);
+  padding: var(--space-3xl) var(--space-xl);
+  background: var(--bg-gradient);
+  border-radius: var(--radius-2xl);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+  animation: pulse 8s infinite;
 }
 
 .welcome-header {
   margin-bottom: var(--space-lg);
+  position: relative;
+  z-index: 1;
 }
 
 .welcome-header h1 {
-  font-size: 32px;
+  font-size: 48px;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: var(--space-sm);
+  line-height: 1.2;
 }
 
 .welcome-header p {
-  font-size: 16px;
+  font-size: 18px;
   max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
 }
 
 .action-bar {
   display: flex;
   gap: var(--space-md);
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  margin-top: var(--space-xl);
 }
 
 .btn-icon {
@@ -426,41 +414,62 @@ const toggleTheme = () => {
 }
 
 .section-title {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: var(--space-lg);
+  text-align: center;
 }
 
 .features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--space-lg);
 }
 
 .feature-card {
-  padding: var(--space-lg);
-  transition: all 0.2s ease;
+  padding: var(--space-xl);
+  text-align: center;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
 }
 
-.feature-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary-gradient);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.feature-card:hover::before {
+  transform: scaleX(1);
 }
 
 .feature-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--space-md);
+  margin: 0 auto var(--space-md);
+  transition: all var(--transition-normal);
+}
+
+.feature-card:hover .feature-icon {
+  transform: scale(1.1);
+  box-shadow: var(--shadow-md);
 }
 
 .feature-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
 }
 
 .feature-icon.blue {
@@ -484,7 +493,7 @@ const toggleTheme = () => {
 }
 
 .feature-card h3 {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: var(--space-xs);
@@ -492,12 +501,13 @@ const toggleTheme = () => {
 
 .feature-card p {
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 /* Stats Section */
 .stats-section {
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-2xl);
 }
 
 .stats-grid {
@@ -507,32 +517,99 @@ const toggleTheme = () => {
 }
 
 .stat-card {
-  padding: var(--space-lg);
+  padding: var(--space-xl);
   text-align: center;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  background: var(--primary-gradient);
+  opacity: 0.1;
+  border-radius: var(--radius-full) 0 0 0;
+  transition: all var(--transition-normal);
+}
+
+.stat-card:hover::after {
+  width: 100%;
+  height: 100%;
+  opacity: 0.05;
 }
 
 .stat-value {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 700;
   color: var(--primary);
   margin-bottom: var(--space-xs);
+  transition: all var(--transition-normal);
+}
+
+.stat-card:hover .stat-value {
+  transform: scale(1.05);
 }
 
 .stat-label {
   font-size: 14px;
+  font-weight: 500;
+}
+
+/* CTA Section */
+.cta-section {
+  margin-bottom: var(--space-xl);
+  padding: var(--space-2xl);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-gradient);
+  opacity: 0.05;
+  z-index: 0;
+}
+
+.cta-content {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-content h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.cta-content p {
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.cta-actions {
+  position: relative;
+  z-index: 1;
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-  }
-  
-  .sidebar.open {
-    transform: translateX(0);
-  }
-  
   .main-content {
     margin-left: 0;
   }
@@ -540,11 +617,41 @@ const toggleTheme = () => {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  
+  .welcome-header h1 {
+    font-size: 36px;
+  }
+  
+  .cta-section {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 @media (max-width: 768px) {
   .search-box {
     width: 200px;
+  }
+  
+  .page-content {
+    padding: var(--space-lg);
+  }
+  
+  .welcome-section {
+    padding: var(--space-2xl) var(--space-md);
+  }
+  
+  .welcome-header h1 {
+    font-size: 28px;
+  }
+  
+  .welcome-header p {
+    font-size: 16px;
+  }
+  
+  .action-bar {
+    flex-direction: column;
+    align-items: center;
   }
   
   .features-grid {
@@ -555,8 +662,30 @@ const toggleTheme = () => {
     grid-template-columns: 1fr;
   }
   
+  .cta-section {
+    padding: var(--space-xl);
+  }
+  
+  .cta-content h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-box {
+    width: 150px;
+  }
+  
   .welcome-header h1 {
     font-size: 24px;
+  }
+  
+  .feature-card {
+    padding: var(--space-lg);
+  }
+  
+  .stat-card {
+    padding: var(--space-lg);
   }
 }
 </style>

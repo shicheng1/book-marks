@@ -4,29 +4,29 @@
       <!-- Left Side - Branding -->
       <div class="auth-branding">
         <div class="brand-content">
-          <div class="brand-logo">
+          <div class="brand-logo card-hover-scale">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
           </div>
-          <h2 class="brand-title">BookmarkHub</h2>
+          <h2 class="brand-title gradient-text">BookmarkHub</h2>
           <p class="brand-description">
             管理您的数字世界，让知识井井有条
           </p>
           <div class="brand-features">
-            <div class="brand-feature">
+            <div class="brand-feature animate-slide-in" style="animation-delay: 0.1s;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
               <span>智能分类管理</span>
             </div>
-            <div class="brand-feature">
+            <div class="brand-feature animate-slide-in" style="animation-delay: 0.2s;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
               <span>全文搜索功能</span>
             </div>
-            <div class="brand-feature">
+            <div class="brand-feature animate-slide-in" style="animation-delay: 0.3s;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
@@ -38,7 +38,7 @@
 
       <!-- Right Side - Register Form -->
       <div class="auth-form-container">
-        <div class="card auth-card">
+        <div class="card auth-card card-hover-lift glassmorphism">
           <div class="auth-header">
             <h1>创建账户</h1>
             <p>填写以下信息开始您的书签管理之旅</p>
@@ -119,7 +119,7 @@
             </div>
 
             <div class="form-options">
-              <label class="agreement">
+              <label class="agreement tooltip" data-tooltip="必须同意才能注册">
                 <input type="checkbox" v-model="form.agreeTerms" required />
                 <span>我已阅读并同意 <a href="#">服务条款</a> 和 <a href="#">隐私政策</a></span>
               </label>
@@ -140,7 +140,7 @@
           </div>
 
           <div class="social-login">
-            <button class="btn btn-ghost">
+            <button class="btn btn-ghost tooltip" data-tooltip="使用Google注册">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -149,7 +149,7 @@
               </svg>
               Google
             </button>
-            <button class="btn btn-ghost">
+            <button class="btn btn-ghost tooltip" data-tooltip="使用GitHub注册">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
               </svg>
@@ -170,6 +170,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
+import axios from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -196,7 +197,7 @@ const handleRegister = async () => {
 
   loading.value = true
   try {
-    const response = await axios.post('/api/auth/register', {
+    const response = await axios.post('/users/register', {
       username: form.username,
       email: form.email,
       password: form.password
@@ -234,7 +235,20 @@ const handleRegister = async () => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #ECFEFF 0%, #F0FDFF 50%, #E0F7FA 100%);
+  background: var(--bg-gradient);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+  animation: pulse 8s infinite;
 }
 
 .auth-wrapper {
@@ -244,6 +258,8 @@ const handleRegister = async () => {
   width: 100%;
   gap: 40px;
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
 
 /* Branding Side */
@@ -256,37 +272,58 @@ const handleRegister = async () => {
 }
 
 .brand-logo {
-  width: 80px;
-  height: 80px;
+  width: 100px;
+  height: 100px;
   margin: 0 auto 24px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-  border-radius: var(--radius-xl);
+  background: var(--primary-gradient);
+  border-radius: var(--radius-2xl);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   box-shadow: var(--shadow-lg);
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-logo::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left var(--transition-slow);
+}
+
+.brand-logo:hover::before {
+  left: 100%;
 }
 
 .brand-logo svg {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
+  transition: all var(--transition-normal);
+}
+
+.brand-logo:hover svg {
+  transform: rotate(15deg) scale(1.1);
 }
 
 .brand-title {
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 800;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   margin-bottom: 16px;
+  transition: all var(--transition-normal);
 }
 
 .brand-description {
   font-size: 1.125rem;
   color: var(--text-secondary);
   margin-bottom: 32px;
+  line-height: 1.6;
 }
 
 .brand-features {
@@ -302,12 +339,26 @@ const handleRegister = async () => {
   gap: 12px;
   color: var(--text-secondary);
   font-weight: 500;
+  transition: all var(--transition-normal);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+}
+
+.brand-feature:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  transform: translateX(4px);
 }
 
 .brand-feature svg {
   width: 20px;
   height: 20px;
   color: var(--primary);
+  transition: all var(--transition-normal);
+}
+
+.brand-feature:hover svg {
+  transform: scale(1.1) rotate(5deg);
 }
 
 /* Form Side */
@@ -320,6 +371,24 @@ const handleRegister = async () => {
   width: 100%;
   max-width: 420px;
   padding: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--primary-gradient);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.auth-card:hover::before {
+  transform: scaleX(1);
 }
 
 .auth-header {
@@ -336,6 +405,7 @@ const handleRegister = async () => {
 
 .auth-header p {
   color: var(--text-muted);
+  font-size: 14px;
 }
 
 .auth-form {
@@ -348,16 +418,19 @@ const handleRegister = async () => {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: all var(--transition-normal);
 }
 
 .form-label {
   font-weight: 600;
   color: var(--text-primary);
   font-size: 14px;
+  transition: all var(--transition-normal);
 }
 
 .form-input-group {
   position: relative;
+  transition: all var(--transition-normal);
 }
 
 .input-icon {
@@ -368,23 +441,42 @@ const handleRegister = async () => {
   width: 20px;
   height: 20px;
   color: var(--text-muted);
+  transition: all var(--transition-normal);
+  z-index: 1;
 }
 
 .input {
   width: 100%;
-  padding: 10px 14px 10px 48px;
+  padding: 12px 16px 12px 48px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   font-size: 14px;
   color: var(--text-primary);
   background: var(--bg-primary);
-  transition: all 0.2s ease;
+  transition: all var(--transition-normal);
+  position: relative;
+  z-index: 1;
 }
 
 .input:focus {
   outline: none;
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+.input:focus + .input-icon {
+  color: var(--primary);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  transition: color var(--transition-normal);
+}
+
+.input:focus::placeholder {
+  color: var(--text-secondary);
 }
 
 .form-options {
@@ -398,6 +490,11 @@ const handleRegister = async () => {
   cursor: pointer;
   color: var(--text-secondary);
   line-height: 1.5;
+  transition: all var(--transition-normal);
+}
+
+.agreement:hover {
+  color: var(--text-primary);
 }
 
 .agreement input[type="checkbox"] {
@@ -407,16 +504,41 @@ const handleRegister = async () => {
   cursor: pointer;
   margin-top: 2px;
   flex-shrink: 0;
+  transition: all var(--transition-normal);
+}
+
+.agreement input[type="checkbox"]:hover {
+  transform: scale(1.1);
 }
 
 .agreement a {
   color: var(--primary);
   font-weight: 500;
   text-decoration: none;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.agreement a::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.agreement a:hover::before {
+  transform: scaleX(1);
 }
 
 .agreement a:hover {
-  text-decoration: underline;
+  color: var(--primary-dark);
+  transform: translateY(-1px);
 }
 
 .btn-full {
@@ -425,16 +547,29 @@ const handleRegister = async () => {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn:disabled::before {
+  display: none;
 }
 
 .btn-icon {
   width: 18px;
   height: 18px;
+  transition: all var(--transition-normal);
+}
+
+.btn:hover .btn-icon {
+  transform: translateX(4px);
 }
 
 .auth-divider {
@@ -443,6 +578,7 @@ const handleRegister = async () => {
   margin: 24px 0;
   color: var(--text-muted);
   font-size: 14px;
+  position: relative;
 }
 
 .auth-divider::before,
@@ -451,10 +587,22 @@ const handleRegister = async () => {
   flex: 1;
   height: 1px;
   background: var(--border-light);
+  transition: all var(--transition-normal);
+}
+
+.auth-divider::before {
+  background: linear-gradient(90deg, transparent, var(--border-medium), var(--border-light));
+}
+
+.auth-divider::after {
+  background: linear-gradient(90deg, var(--border-light), var(--border-medium), transparent);
 }
 
 .auth-divider span {
   padding: 0 16px;
+  background: var(--bg-primary);
+  position: relative;
+  z-index: 1;
 }
 
 .social-login {
@@ -462,6 +610,28 @@ const handleRegister = async () => {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-bottom: 24px;
+}
+
+.social-login .btn {
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.social-login .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  background: var(--bg-tertiary);
+}
+
+.social-login .btn svg {
+  width: 18px;
+  height: 18px;
+  transition: all var(--transition-normal);
+}
+
+.social-login .btn:hover svg {
+  transform: scale(1.1);
 }
 
 .auth-footer {
@@ -474,13 +644,47 @@ const handleRegister = async () => {
   color: var(--primary);
   font-weight: 600;
   text-decoration: none;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-footer a::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+}
+
+.auth-footer a:hover::before {
+  transform: scaleX(1);
 }
 
 .auth-footer a:hover {
-  text-decoration: underline;
+  color: var(--primary-dark);
+  transform: translateY(-1px);
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .auth-wrapper {
+    gap: 32px;
+  }
+  
+  .auth-branding {
+    padding: 32px;
+  }
+  
+  .brand-title {
+    font-size: 2rem;
+  }
+}
+
 @media (max-width: 768px) {
   .auth-wrapper {
     grid-template-columns: 1fr;
@@ -492,6 +696,37 @@ const handleRegister = async () => {
   
   .auth-card {
     padding: 32px 24px;
+  }
+  
+  .social-login {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 16px;
+  }
+  
+  .auth-card {
+    padding: 24px 16px;
+  }
+  
+  .auth-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .form-group {
+    gap: 6px;
+  }
+  
+  .input {
+    padding: 10px 14px 10px 44px;
+  }
+  
+  .btn-full {
+    padding: 10px 20px;
+    font-size: 14px;
   }
 }
 </style>

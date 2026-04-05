@@ -1,5 +1,5 @@
 <template>
-  <div class="add-bookmark-layout">
+  <div class="layout">
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -7,7 +7,22 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logo-icon">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span>BookmarkHub</span>
+          <span class="gradient-text">BookmarkHub</span>
+        </div>
+      </div>
+      
+      <!-- 侧边栏搜索框 -->
+      <div class="sidebar-search">
+        <div class="search-box sidebar-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input 
+            type="text" 
+            placeholder="搜索书签..." 
+            class="input search-input"
+          >
         </div>
       </div>
       
@@ -28,6 +43,14 @@
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
           </svg>
           <span>书签管理</span>
+        </router-link>
+        
+        <router-link v-if="userStore.isLoggedIn" to="/bookmark-view" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>书签查看</span>
         </router-link>
         
         <router-link v-if="userStore.isLoggedIn" to="/user/profile" class="nav-item">
@@ -99,7 +122,7 @@
           </button>
           
           <div v-if="userStore.isLoggedIn" class="avatar avatar-sm">
-            {{ userStore.userInfo?.username?.charAt(0)?.toUpperCase() || 'U' }}
+            {{ userStore.user?.username?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
         </div>
       </header>
@@ -119,13 +142,13 @@
               <label class="form-label" for="url">网址 <span class="required">*</span></label>
               <div class="form-input-group">
                 <input 
-                  type="url" 
+                  type="text" 
                   id="url" 
                   v-model="bookmarkForm.url" 
                   class="input" 
                   placeholder="请输入网址" 
-                  @blur="autoFetch"
                   required
+                  @paste="handlePaste"
                 >
                 <button 
                   type="button" 
@@ -183,6 +206,17 @@
                     {{ category.name }}
                   </option>
                 </select>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary" 
+                  @click="showAddCategoryDialog = true"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  添加分类
+                </button>
               </div>
             </div>
 
@@ -287,7 +321,40 @@
         </div>
         <div class="modal-footer">
           <button class="btn btn-ghost" @click="showAddTagDialog = false">取消</button>
-          <button class="btn btn-primary" @click="addTag">确定</button>
+          <button class="btn btn-primary" @click="addTag">添加</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div v-if="showAddCategoryDialog" class="modal-overlay" @click="showAddCategoryDialog = false">
+      <div class="modal-content card" @click.stop>
+        <div class="modal-header">
+          <h3>添加分类</h3>
+          <button class="btn btn-ghost btn-sm" @click="showAddCategoryDialog = false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="categoryName">分类名称</label>
+            <div class="form-input-group">
+              <input 
+                type="text" 
+                id="categoryName" 
+                v-model="newCategoryName" 
+                class="input" 
+                placeholder="请输入分类名称"
+              >
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" @click="showAddCategoryDialog = false">取消</button>
+          <button class="btn btn-primary" @click="addCategory">添加</button>
         </div>
       </div>
     </div>
@@ -299,7 +366,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
 import { useThemeStore } from '../stores/theme'
-import axios from 'axios'
+import axios from '../utils/request'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -320,6 +387,8 @@ const selectedTags = ref([])
 const tags = ref([])
 const showAddTagDialog = ref(false)
 const newTagName = ref('')
+const showAddCategoryDialog = ref(false)
+const newCategoryName = ref('')
 const errors = reactive({ url: '', title: '' })
 
 const categories = ref([])
@@ -337,6 +406,10 @@ const validateForm = () => {
     isValid = false
   } else {
     try {
+      // 自动补全协议
+      if (!bookmarkForm.url.startsWith('http://') && !bookmarkForm.url.startsWith('https://')) {
+        bookmarkForm.url = 'https://' + bookmarkForm.url
+      }
       new URL(bookmarkForm.url)
     } catch {
       errors.url = '请输入正确的网址格式'
@@ -356,11 +429,15 @@ const validateForm = () => {
 const autoFetch = async () => {
   if (bookmarkForm.url) {
     try {
-      const response = await axios.post('/api/website/fetch', {
+      console.log('开始自动抓取:', bookmarkForm.url)
+      const response = await axios.post('/website/fetch', {
         url: bookmarkForm.url
       })
       
+      console.log('抓取响应:', response)
       const websiteInfo = response.data
+      
+      console.log('抓取结果:', websiteInfo)
       
       if (websiteInfo.title && !bookmarkForm.title) {
         bookmarkForm.title = websiteInfo.title
@@ -378,18 +455,34 @@ const autoFetch = async () => {
         bookmarkForm.coverImage = websiteInfo.coverImage
       }
       
-      alert('抓取成功！')
+      console.log('表单数据:', bookmarkForm)
+      // 移除弹窗提示
     } catch (error) {
       console.error('自动抓取失败:', error)
-      alert('自动抓取失败，请手动输入')
+      console.error('错误详情:', {
+        message: error.message,
+        response: error.response,
+        config: error.config
+      })
+      // 移除弹窗提示
     }
   }
+}
+
+// 处理粘贴事件，自动抓取网站信息
+const handlePaste = (e) => {
+  // 延迟执行，确保v-model已更新
+  setTimeout(() => {
+    if (bookmarkForm.url) {
+      autoFetch()
+    }
+  }, 100)
 }
 
 const addBookmark = async () => {
   if (validateForm()) {
     try {
-      if (!userStore.userInfo?.id) {
+      if (!userStore.user?.id) {
         console.error('用户未登录')
         alert('请先登录')
         return
@@ -397,11 +490,11 @@ const addBookmark = async () => {
       
       const bookmarkData = {
         ...bookmarkForm,
-        userId: userStore.userInfo.id,
+        userId: userStore.user.id,
         tags: selectedTags.value
       }
       
-      await axios.post('/api/bookmarks', bookmarkData)
+      await axios.post('/bookmarks', bookmarkData)
       alert('添加成功')
       router.push('/bookmarks')
     } catch (error) {
@@ -416,7 +509,7 @@ const addBookmark = async () => {
 const addTag = async () => {
   if (newTagName.value) {
     try {
-      if (!userStore.userInfo?.id) {
+      if (!userStore.user?.id) {
         console.error('用户未登录')
         alert('请先登录')
         return
@@ -424,10 +517,10 @@ const addTag = async () => {
       
       const tagData = {
         name: newTagName.value,
-        userId: userStore.userInfo.id
+        userId: userStore.user.id
       }
       
-      const response = await axios.post('/api/tags', tagData)
+      const response = await axios.post('/tags', tagData)
       const newTag = response.data
       tags.value.push(newTag)
       selectedTags.value.push(newTag.id)
@@ -448,6 +541,41 @@ const addTag = async () => {
   }
 }
 
+const addCategory = async () => {
+  if (newCategoryName.value) {
+    try {
+      if (!userStore.user?.id) {
+        console.error('用户未登录')
+        alert('请先登录')
+        return
+      }
+      
+      const categoryData = {
+        name: newCategoryName.value,
+        userId: userStore.user.id
+      }
+      
+      const response = await axios.post('/categories', categoryData)
+      const newCategory = response.data
+      categories.value.push(newCategory)
+      bookmarkForm.categoryId = newCategory.id
+      showAddCategoryDialog.value = false
+      newCategoryName.value = ''
+    } catch (error) {
+      console.error('添加分类失败:', error)
+      // 失败时使用本地数据
+      const newCategory = {
+        id: categories.value.length + 1,
+        name: newCategoryName.value
+      }
+      categories.value.push(newCategory)
+      bookmarkForm.categoryId = newCategory.id
+      showAddCategoryDialog.value = false
+      newCategoryName.value = ''
+    }
+  }
+}
+
 const toBookmarkList = () => {
   router.push('/bookmarks')
 }
@@ -463,12 +591,12 @@ const toggleTheme = () => {
 
 const fetchCategories = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/categories/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/categories/user/${userStore.user.id}`)
     categories.value = response.data
   } catch (error) {
     console.error('获取分类失败:', error)
@@ -483,12 +611,12 @@ const fetchCategories = async () => {
 
 const fetchTags = async () => {
   try {
-    if (!userStore.userInfo?.id) {
+    if (!userStore.user?.id) {
       console.error('用户未登录')
       return
     }
     
-    const response = await axios.get(`/api/tags/user/${userStore.userInfo.id}`)
+    const response = await axios.get(`/tags/user/${userStore.user.id}`)
     tags.value = response.data
   } catch (error) {
     console.error('获取标签失败:', error)
@@ -508,147 +636,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.add-bookmark-layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-.sidebar {
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-light);
-  width: 260px;
-  height: 100vh;
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  z-index: 100;
-}
-
-.sidebar-header {
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.logo-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--primary);
-}
-
-.sidebar-nav {
-  flex: 1;
-  padding: var(--space-md);
-  overflow-y: auto;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 4px;
-  text-decoration: none;
-  background: none;
-  border: none;
-  width: 100%;
-}
-
-.nav-item:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-
-.nav-item.active {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Main Content */
-.main-content {
-  flex: 1;
-  margin-left: 260px;
-  display: flex;
-  flex-direction: column;
-}
-
 /* Top Navigation */
-.top-nav {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-lg);
-  position: sticky;
-  top: 0;
-  z-index: 99;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: 8px 14px;
-  width: 320px;
-  transition: all 0.2s ease;
-}
-
-.search-box:focus-within {
-  border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.search-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-}
-
-.search-input {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text-primary);
-  width: 100%;
-}
-
-.search-input:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
 .nav-actions {
   display: flex;
   align-items: center;
@@ -663,24 +651,7 @@ onMounted(() => {
 }
 
 /* Page Header */
-.page-header {
-  margin-bottom: var(--space-xl);
-}
-
-.page-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: var(--space-sm);
-}
-
-.page-header p {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-/* Form */
+/* Form Styles */
 .add-bookmark-form {
   max-width: 600px;
   margin: 0 auto;
